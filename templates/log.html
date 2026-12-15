@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Log Aktivitas · Konsultasi Dosen{% endblock %}{% block body %}
+<div class="page-head"><div><h1>Log Aktivitas</h1>
+  <p>Maksimal 200 aktivitas terbaru (waktu WIB). Hanya dosen yang dapat melihat halaman ini.</p></div>
+  <form method="get" action="{{ url_for('admin_log') }}" class="filter">
+    <select name="event" aria-label="Filter kejadian"><option value="">Semua kejadian</option>
+    {% for e in events %}<option value="{{ e }}" {{ 'selected' if e == pilih }}>{{ e }}</option>{% endfor %}</select>
+    <button class="btn">{{ icon('filter', 15) }} Filter</button></form></div>
+<section class="card"><div class="table-wrap"><table>
+<thead><tr><th>Waktu</th><th>User</th><th>Kejadian</th><th>Detail</th><th>IP</th></tr></thead><tbody>
+{% for l in logs %}<tr><td class="mono">{{ l.waktu }}</td><td>{{ l.username }}</td>
+<td class="{{ 'ev-danger' if l.event in ('LOGIN_FAILED','LOGIN_LOCKED','LOGIN_BLOCKED','ACCESS_DENIED') else '' }}">{{ l.event }}</td>
+<td class="muted">{{ l.detail }}</td><td class="mono muted">{{ l.ip }}</td></tr>
+{% else %}<tr><td colspan="5"><div class="empty">{{ icon('inbox', 40) }}<div>Belum ada aktivitas.</div></div></td></tr>{% endfor %}
+</tbody></table></div></section>
+<p style="margin-top:1rem"><a href="{{ url_for('admin') }}">{{ icon('arrow-left', 14) }} Kembali ke Admin</a></p>{% endblock %}

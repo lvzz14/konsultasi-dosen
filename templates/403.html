@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}403 · Akses Ditolak{% endblock %}{% block body %}
+<div class="err-page"><div class="shield">{{ icon('lock', 34) }}</div><div class="code">403</div>
+<h2 style="margin:.5rem 0">ACCESS DENIED</h2>
+<p class="muted">Anda tidak memiliki hak akses untuk halaman atau aksi ini.</p>
+<a class="btn" href="{{ url_for('dashboard') }}">{{ icon('home', 16) }} Kembali ke dashboard</a></div>{% endblock %}

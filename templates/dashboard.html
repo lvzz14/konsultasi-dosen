@@ -1,0 +1,58 @@
+{% extends "base.html" %}{% block title %}Dashboard · Konsultasi Dosen{% endblock %}{% block body %}
+<div class="page-head"><div>
+  <h1>Dashboard</h1>
+  <p>{{ 'Kelola semua pengajuan konsultasi mahasiswa.' if session.role == 'dosen' else 'Halo, ' ~ session.user ~ '. Ajukan dan pantau jadwal bimbingan Anda.' }}</p>
+</div></div>
+
+<section class="stats">
+  <div class="card stat warn"><span class="ico">{{ icon('clock', 22) }}</span>
+    <div><div class="num">{{ stat['Menunggu'] }}</div><div class="lbl">Menunggu</div></div></div>
+  <div class="card stat ok"><span class="ico">{{ icon('check-circle', 22) }}</span>
+    <div><div class="num">{{ stat['Disetujui'] }}</div><div class="lbl">Disetujui</div></div></div>
+  <div class="card stat bad"><span class="ico">{{ icon('x-circle', 22) }}</span>
+    <div><div class="num">{{ stat['Ditolak'] }}</div><div class="lbl">Ditolak</div></div></div>
+</section>
+
+{% if session.role == 'mahasiswa' %}
+<section class="card">
+  <h3 class="card-title">{{ icon('pencil', 18) }} Ajukan Konsultasi</h3>
+  <form method="post" action="{{ url_for('tambah_booking') }}" class="form-grid">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="span2"><label for="topik">Topik</label>
+      <input id="topik" name="topik" placeholder="mis. Bab 3 skripsi" maxlength="200" required></div>
+    <div><label for="tanggal">Tanggal</label><input id="tanggal" name="tanggal" type="date" min="{{ today }}" required></div>
+    <div><label for="jam">Jam</label><select id="jam" name="jam">{% for j in jam_slot %}<option>{{ j }}</option>{% endfor %}</select></div>
+    <button class="btn">{{ icon('send', 16) }} Kirim</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h3 class="card-title">{{ icon('list', 18) }} {{ 'Semua Booking' if session.role == 'dosen' else 'Booking Saya' }}</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>ID</th>{% if session.role == 'dosen' %}<th>Mahasiswa</th>{% endif %}<th>Topik</th><th>Tanggal</th><th>Jam</th><th>Status</th><th>Catatan Dosen</th>{% if session.role == 'dosen' %}<th>Aksi</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for b in bookings %}<tr>
+      <td class="muted mono">#{{ b.id }}</td>
+      {% if session.role == 'dosen' %}<td>{{ b.mahasiswa }}</td>{% endif %}
+      <td class="topic">{{ b.topik }}</td>
+      <td class="mono">{{ b.tanggal }}</td><td class="mono">{{ b.jam }}</td>
+      <td><span class="pill {{ b.status|lower }}">{{ b.status }}</span></td>
+      <td class="muted">{{ b.catatan_dosen or '—' }}</td>
+      {% if session.role == 'dosen' %}<td><div class="actions">
+        <form method="post" action="{{ url_for('ubah_status', bid=b.id) }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input name="catatan" placeholder="Catatan (opsional)" maxlength="300" aria-label="Catatan">
+          <div class="row" style="margin-top:.4rem">
+            <button class="btn btn-ok btn-sm" name="status" value="Disetujui">{{ icon('check', 14) }} Setujui</button>
+            <button class="btn btn-ghost btn-sm" name="status" value="Ditolak">{{ icon('x', 14) }} Tolak</button>
+          </div></form>
+        <form method="post" action="{{ url_for('hapus_booking', bid=b.id) }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="btn btn-bad btn-sm" data-confirm="Hapus booking #{{ b.id }}?">{{ icon('trash', 14) }} Hapus</button></form>
+      </div></td>{% endif %}
+    </tr>
+    {% else %}<tr><td colspan="8"><div class="empty">{{ icon('inbox', 40) }}<div>Belum ada booking.</div></div></td></tr>{% endfor %}
+    </tbody></table></div>
+</section>
+{% endblock %}

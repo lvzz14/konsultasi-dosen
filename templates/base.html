@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b2a5b">
+<title>{% block title %}Konsultasi Dosen{% endblock %}</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head><body>
+{% block shell %}
+<header class="topbar"><div class="topbar-inner">
+  <a class="brand" href="{{ url_for('dashboard') }}">
+    <span class="brand-mark">{{ icon('cap', 20) }}</span><span>Konsultasi Dosen</span></a>
+  {% if session.user %}
+  <nav class="nav-links">
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">{{ icon('home', 16) }} Dashboard</a>
+    {% if session.role == 'dosen' %}
+    <a href="{{ url_for('admin') }}" class="{{ 'active' if request.endpoint == 'admin' }}">{{ icon('shield', 16) }} Admin</a>
+    <a href="{{ url_for('admin_log') }}" class="{{ 'active' if request.endpoint == 'admin_log' }}">{{ icon('activity', 16) }} Log Aktivitas</a>
+    {% endif %}
+  </nav>
+  <div class="nav-user">
+    <span class="avatar">{{ session.user[:2] }}</span>
+    <span class="who"><b>{{ session.user }}</b><small>{{ session.role }}</small></span>
+    <form method="post" action="{{ url_for('logout') }}" class="inline">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn btn-ghost btn-sm">{{ icon('logout', 15) }} Keluar</button></form>
+  </div>
+  {% endif %}
+</div></header>
+<main class="container">
+{% for c, m in get_flashed_messages(with_categories=true) %}
+<div class="flash {{ c }}" role="alert">{{ icon('check-circle' if c == 'ok' else 'alert', 18) }} {{ m }}</div>{% endfor %}
+{% block body %}{% endblock %}
+</main>
+<div class="footer">Reservasi Konsultasi Dosen Pembimbing · Flask + Docker</div>
+{% endblock %}
+</body></html>

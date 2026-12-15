@@ -1,0 +1,39 @@
+{% extends "base.html" %}{% block title %}Masuk · Konsultasi Dosen{% endblock %}
+{% block shell %}
+<div class="auth">
+  <section class="auth-hero">
+    <div class="brand"><span class="brand-mark">{{ icon('cap', 20) }}</span>Konsultasi Dosen</div>
+    <div>
+      <h2>Jadwalkan bimbingan tanpa ribet.</h2>
+      <p>Ajukan slot konsultasi, pantau persetujuan dosen, dan hindari jadwal bentrok — semua dalam satu tempat.</p>
+      <ul>
+        <li><span>{{ icon('calendar', 18) }}</span> Pilih tanggal &amp; jam yang tersedia</li>
+        <li><span>{{ icon('check-circle', 18) }}</span> Persetujuan dosen disertai catatan</li>
+        <li><span>{{ icon('lock', 18) }}</span> Akses berbasis peran &amp; data terlindungi</li>
+      </ul>
+    </div>
+    <small style="opacity:.7">Secure containerized application</small>
+  </section>
+  <section class="auth-panel"><div class="auth-box">
+    <h1>Login</h1><p class="sub">Masuk dengan akun mahasiswa atau dosen Anda.</p>
+    {% if cooldown %}
+    <div class="cooldown" id="cooldown" data-sisa="{{ cooldown }}" role="alert">
+      {{ icon('clock', 26) }}
+      <div><span class="time" id="cooldown-time">{{ cooldown }}</span> detik
+        <small>Terlalu banyak percobaan gagal. Silakan tunggu sebelum mencoba lagi.</small></div>
+    </div>
+    {% endif %}
+    {% set pesan = get_flashed_messages(with_categories=true) %}
+    {% for c, m in pesan if not cooldown %}
+    <div class="flash {{ c }}" role="alert">{{ icon('check-circle' if c == 'ok' else 'alert', 18) }} {{ m }}</div>{% endfor %}
+    <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <div class="field"><label for="username">Username</label>
+        <input id="username" name="username" placeholder="mis. mhs1" required autofocus autocomplete="username"></div>
+      <div class="field"><label for="password">Password</label>
+        <div class="pw"><input id="password" name="password" type="password" placeholder="••••••••" required autocomplete="current-password">
+        <button type="button" data-toggle-pw="password" aria-label="Tampilkan password">{{ icon('eye', 18) }}</button></div></div>
+      <button class="btn btn-block" id="login-btn" {{ 'disabled' if cooldown }}>{{ icon('lock', 16) }} Masuk</button>
+    </form>
+  </div></section>
+</div>
+{% endblock %}

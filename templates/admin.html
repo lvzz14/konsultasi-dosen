@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}Admin · Konsultasi Dosen{% endblock %}{% block body %}
+<div class="page-head"><div><h1>Panel Admin</h1>
+  <p>Hanya role dosen yang dapat membuka halaman ini.</p></div>
+  <a class="btn" href="{{ url_for('admin_log') }}">{{ icon('activity', 16) }} Lihat Log Aktivitas</a></div>
+<section class="card"><h3 class="card-title">{{ icon('users', 18) }} Pengguna Terdaftar</h3>
+<div class="table-wrap"><table><thead><tr><th>Username</th><th>Role</th></tr></thead><tbody>
+{% for u in users %}<tr><td class="topic">{{ u.username }}</td><td><span class="pill role">{{ u.role }}</span></td></tr>{% endfor %}
+</tbody></table></div></section>
+<p style="margin-top:1rem"><a href="{{ url_for('dashboard') }}">{{ icon('arrow-left', 14) }} Kembali ke dashboard</a></p>{% endblock %}
